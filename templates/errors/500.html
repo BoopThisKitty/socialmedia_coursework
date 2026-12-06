@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('error_500_title') }}{% endblock %}
+{% block content %}
+<div class="error-content">
+    <h2>{{ t('error_500_title') }}</h2>
+    <div class="retro-window">
+        <div class="retro-title">
+            <span>Ошибка</span>
+            <button class="retro-close">✕</button>
+        </div>
+        <div class="uc-content">
+            <h2>{{ t('error_500_heading') }}</h2>
+            <p>{{ t('error_500_text') }}</p>
+        </div>
+    </div>
+    <div class="uc-back">
+        <a href="{{ url_for('feed.index') }}" class="btn">» {{ t('back_home') }}</a>
+    </div>
+</div>
+{% endblock %}

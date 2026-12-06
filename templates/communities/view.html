@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}{{ community['name'] }}{% endblock %}
+
+{% block content %}
+<div class="community-page">
+    <div class="card" style="padding: 0; overflow: hidden;">
+        <div class="profile-cover community-cover">
+            {% if community['cover_url'] %}
+                <img src="{{ community['cover_url'] }}" class="profile-cover-img" alt="">
+            {% endif %}
+        </div>
+
+        <div class="profile-body">
+            <div class="profile-header-row">
+                <div class="avatar profile-avatar community-avatar">
+                    {% if community['avatar_url'] %}
+                        <img src="{{ community['avatar_url'] }}" alt="{{ community['name'] }}">
+                    {% else %}
+                        <span class="placeholder-avatar lg">?</span>
+                    {% endif %}
+                </div>
+                <div class="profile-info">
+                    <h2>{{ community['name'] }}</h2>
+                    <div class="text-muted" style="margin-bottom: 6px;">
+                        <b>{{ members_count }}</b> {{ t('community_members_count') }}
+                        &middot; <b>{{ posts|length }}</b> {{ t('community_posts_count') }}
+                    </div>
+                    {% if community['description'] %}
+                    <div class="profile-status">{{ community['description'] }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if g.user %}
+            <div class="profile-actions">
+                <form method="POST" action="{{ url_for('communities.join', community_id=community['id']) }}">
+                    <button type="submit" class="{% if is_member %}btn-outline{% else %}btn{% endif %}">
+                        {% if is_member %}{{ t('community_leave') }}{% else %}{{ t('community_join') }}{% endif %}
+                    </button>
+                </form>
+                {% if is_admin %}
+                <a href="{{ url_for('communities.edit', community_id=community['id']) }}" class="btn">
+                    {{ t('community_edit') }}
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="community-layout">
+        <div class="community-main">
+            {% if g.user and is_member %}
+            <div class="card create-post community-create-post">
+                <form method="POST" enctype="multipart/form-data">
+                    <textarea name="body" placeholder="{{ t('community_post_placeholder') }}" required></textarea>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; align-items:center;">
+                        <input type="url" name="media_url" placeholder="{{ t('image_url') }}"
+                               style="margin-bottom:0; flex:1;">
+                        <span style="font-size:12px; font-weight:bold;">{{ t('or') }}</span>
+                        <input type="file" name="media_file" accept="image/*"
+                               style="margin-bottom:0; flex:1; background:#fff;">
+                    </div>
+                    <button type="submit" class="btn">{{ t('send') }}</button>
+                </form>
+            </div>
+            {% endif %}
+
+            <h3 class="community-posts-heading">{{ t('posts') }} ({{ posts|length }})</h3>
+            {% for post in posts %}
+                {% include '_community_post.html' %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-title">{{ t('empty_community_posts_title') }}</div>
+                <div class="empty-state-text">{{ t('empty_community_posts_hint') }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <aside class="community-sidebar">
+            <div class="card community-widget">
+                <div class="widget-header">
+                    <a href="{{ url_for('communities.members', community_id=community['id']) }}">
+                        {% if is_admin %}{{ t('community_manage_members') }}{% else %}{{ t('members') }}{% endif %}
+                        ({{ members_count }})
+                    </a>
+                </div>
+                <div class="widget-body">
+                    <div class="mini-avatars-grid">
+                        {% for m in (admins + members)[:12] %}
+                        <a href="{{ url_for('profile.view', user_id=m['id']) }}"
+                           class="mini-avatar" title="{{ m['first_name'] or m['username'] }}">
+                            <img src="{{ m['avatar_url'] or url_for('static', filename='default_avatar.png') }}" alt="">
+                        </a>
+                        {% else %}
+                        <p class="text-muted" style="font-size:11px;">{{ t('no_members') }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

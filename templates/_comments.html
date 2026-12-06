@@ -1,0 +1,36 @@
+<div class="post-comments">
+    {% if comments %}
+        {% for c in comments %}
+        <div class="comment">
+            <div class="comment-avatar">
+                <img src="{{ c['author_avatar'] or url_for('static', filename='default_avatar.png') }}" alt="">
+            </div>
+            <div class="comment-body">
+                <div class="comment-author">
+                    <a href="{{ url_for('profile.view', user_id=c['user_id']) }}">
+                        {{ c['author_first_name'] }}{% if c['author_last_name'] %} {{ c['author_last_name'] }}{% endif %}
+                    </a>
+                    <span class="comment-date">{{ c['created'].strftime('%d.%m.%Y %H:%M') }}</span>
+                </div>
+                <div class="comment-text">{{ c['text'] | e }}</div>
+            </div>
+            {% if g.user and g.user['id'] == c['user_id'] %}
+            <form method="POST" action="{{ url_for('feed.delete_comment', id=c['id']) }}" class="comment-delete-form" onsubmit="return confirm('{{ t('delete_comment_confirm') }}');">
+                <button type="submit" class="comment-delete" title="{{ t('delete_comment') }}">&#10005;</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="post-comments-empty">
+            {% if g.user %}{{ t('no_comments_be_first') }}{% else %}{{ t('no_comments') }}{% endif %}
+        </div>
+    {% endif %}
+
+    {% if g.user %}
+    <form method="POST" action="{{ url_for('feed.comment', id=post['id']) }}" class="comment-form">
+        <input type="text" name="text" id="comment-input-{{ post['id'] }}" placeholder="{{ t('write_comment') }}" required>
+        <button type="submit" class="btn btn-small">{{ t('send') }}</button>
+    </form>
+    {% endif %}
+</div>

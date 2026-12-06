@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('news') }}{% endblock %}
+{% block content %}
+    {% if g.user %}
+    <div class="card create-post">
+        <form method="POST" action="{{ url_for('feed.create') }}" enctype="multipart/form-data">
+            <textarea name="body" placeholder="{{ t('whats_new') }}" required></textarea>
+            <div style="display:flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; align-items: center;">
+                <input type="url" name="media_url" placeholder="{{ t('image_url') }}"
+                       style="margin-bottom:0; flex:1;">
+                <span style="font-size:12px; font-weight:bold;">{{ t('or') }}</span>
+                <input type="file" name="media_file" accept="image/*"
+                       style="margin-bottom:0; flex:1; background:#fff;">
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <button type="submit" class="btn">{{ t('send') }}</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    {% for post in posts %}
+        {% include '_post.html' %}
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-title">{{ t('empty_posts_title') }}</div>
+            <div class="empty-state-text">{{ t('empty_posts_hint') }}</div>
+        </div>
+    {% endfor %}
+
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+            <a href="{{ url_for('feed.index', page=page-1) }}" class="btn btn-small">&laquo; {{ t('back') }}</a>
+        {% endif %}
+        <span class="page-info">{{ t('page_of', page=page, total=total_pages) }}</span>
+        {% if page < total_pages %}
+            <a href="{{ url_for('feed.index', page=page+1) }}" class="btn btn-small">{{ t('next') }} &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+{% endblock %}

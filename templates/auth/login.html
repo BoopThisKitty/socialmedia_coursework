@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('login') }}{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <h2>{{ t('login') }}</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label>{{ t('username_or_email') }}</label>
+            <input type="text" name="username" placeholder="{{ t('username_placeholder') }}" required>
+        </div>
+        <div class="form-group">
+            <label>{{ t('password') }}</label>
+            <input type="password" name="password" placeholder="{{ t('password_placeholder') }}" required>
+        </div>
+        <button type="submit" class="btn btn-block">{{ t('login_btn') }}</button>
+    </form>
+    <p>{{ t('no_account') }} <a href="{{ url_for('auth.register') }}">{{ t('register') }}</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('community_edit_title') }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>{{ t('community_edit_title') }}</h2>
+    <form method="post" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>{{ t('name') }}:</label>
+            <input type="text" name="name" value="{{ community['name'] }}" required maxlength="100">
+        </div>
+        <div class="form-group">
+            <label>{{ t('description') }}:</label>
+            <textarea name="description" style="height: 100px;">{{ community['description'] or '' }}</textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>{{ t('avatar') }}:</label>
+                {% if community['avatar_url'] %}
+                    <img src="{{ community['avatar_url'] }}"
+                         style="width: 50px; height: 50px; border: 1px solid #000; margin-bottom: 5px; image-rendering: pixelated;">
+                {% endif %}
+                <input type="file" name="avatar" accept="image/*">
+                {% if community['avatar_url'] %}
+                <label class="checkbox-label">
+                    <input type="checkbox" name="delete_avatar" value="1">
+                    {{ t('community_delete_avatar') }}
+                </label>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label>{{ t('cover_image') }}:</label>
+                {% if community['cover_url'] %}
+                    <img src="{{ community['cover_url'] }}"
+                         style="width: 100px; height: 40px; object-fit: cover; border: 1px solid #000; margin-bottom: 5px;">
+                {% endif %}
+                <input type="file" name="cover" accept="image/*">
+                {% if community['cover_url'] %}
+                <label class="checkbox-label">
+                    <input type="checkbox" name="delete_cover" value="1">
+                    {{ t('delete_cover') }}
+                </label>
+                {% endif %}
+            </div>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button type="submit" class="btn">{{ t('save_changes') }}</button>
+            <a href="{{ url_for('communities.view', community_id=community['id']) }}" class="btn-outline">{{ t('cancel') }}</a>
+        </div>
+    </form>
+</div>
+
+{% if is_admin %}
+<div class="card" style="border-color: #cc0000; margin-top: 20px;">
+    <div style="background: #cc0000; color: #fff; padding: 4px 8px; margin: -12px -12px 10px -12px;
+                font-family: 'MS Sans Serif', Tahoma, Arial, sans-serif;
+                font-weight: bold; font-size: 13px;">
+        {{ t('community_delete') }}
+    </div>
+    <p class="text-muted" style="margin-bottom: 10px;">{{ t('community_delete_confirm') }}</p>
+    <form method="post"
+          action="{{ url_for('communities.delete', community_id=community['id']) }}"
+          onsubmit="return confirm('{{ t('community_delete_confirm') }}');">
+        <button type="submit" class="btn-outline btn-danger-outline">{{ t('community_delete') }}</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('search_users') }}{% endblock %}
+
+{% block content %}
+<h2>{{ t('search_users') }}</h2>
+
+{% if not query %}
+    <div class="card">
+        <p class="text-muted">{{ t('search_hint') }}</p>
+    </div>
+{% else %}
+    <div class="card">
+        <h3 style="margin-top:0;">{{ t('found_users') }}: {{ users|length }}</h3>
+        {% for u in users %}
+        <div class="friend-row">
+            <img src="{{ u['avatar_url'] or url_for('static', filename='default_avatar.png') }}"
+                 class="friend-avatar">
+            <div class="friend-info">
+                <a href="{{ url_for('profile.view', user_id=u['id']) }}">
+                    {{ u['first_name'] or u['username'] }} {{ u['last_name'] or '' }}
+                </a>
+                <span class="text-muted">@{{ u['username'] }}</span>
+            </div>
+            <div class="friend-actions">
+                <a href="{{ url_for('profile.view', user_id=u['id']) }}"
+                   class="btn btn-small">{{ t('profile_btn') }}</a>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-muted">{{ t('users_not_found') }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

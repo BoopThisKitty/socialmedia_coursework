@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile['first_name'] or profile['username'] }}{% endblock %}
+
+{% block content %}
+<div class="card" style="padding: 0;">
+    <div class="profile-cover">
+        {% if profile['cover_url'] %}
+            <img src="{{ profile['cover_url'] }}" alt="Обложка" class="profile-cover-img">
+        {% endif %}
+    </div>
+    <div class="profile-body">
+        <div class="profile-header-row">
+            <div style="margin-top: -40px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center;">
+                <div class="avatar profile-avatar" style="margin: 0;">
+                    <img src="{{ profile['avatar_url'] or url_for('static', filename='default_avatar.png') }}"
+                         alt="Аватар">
+                </div>
+                <div style="margin-top: 5px; font-size: 13px; color: #555; font-family: 'Courier New', monospace;">
+                    @{{ profile['username'] }}
+                </div>
+            </div>
+
+            <div class="profile-info">
+                <h2>
+                    {{ profile['first_name'] or profile['username'] }}
+                    {% if profile['last_name'] %} {{ profile['last_name'] }}{% endif %}
+                </h2>
+                {% if profile['status'] %}
+                <div class="profile-status">{{ profile['status'] }}</div>
+                {% endif %}
+                <div class="text-muted" style="margin-top: 6px;">
+                    {{ profile['city'] or t('city_not_set') }}
+                    {% if profile['birth_date'] %} · {{ profile['birth_date'].strftime('%d.%m.%Y') }}{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+    {% if g.user and g.user['id'] == profile['user_id'] %}
+        <a href="{{ url_for('profile.edit') }}" class="btn">{{ t('edit_profile') }}</a>
+    {% elif g.user %}
+        {% if is_friend %}
+            <a href="{{ url_for('messages.chat', user_id=profile['user_id']) }}" class="btn">{{ t('write_message') }}</a>
+            <form method="post" action="{{ url_for('friends.delete_friend', user_id=profile['user_id']) }}">
+                <button type="submit" class="btn-outline"
+                        onclick="return confirm('{{ t('remove_friend_confirm') }}');">
+                    {{ t('remove_from_friends') }}
+                </button>
+            </form>
+            <span class="text-muted">{{ t('are_friends') }}</span>
+        {% elif has_incoming_req %}
+    <form method="post" action="{{ url_for('friends.accept_request', req_id=incoming_req_id) }}">
+        <button type="submit" class="btn">{{ t('accept_request') }}</button>
+    </form>
+    <form method="post" action="{{ url_for('friends.reject_request', req_id=incoming_req_id) }}">
+        <button type="submit" class="btn-outline">{{ t('reject') }}</button>
+    </form>
+        {% elif has_outgoing_req %}
+            <form method="post" action="{{ url_for('friends.cancel_request', user_id=profile['user_id']) }}">
+                <button type="submit" class="btn-outline">{{ t('cancel_friend_request') }}</button>
+            </form>
+        {% else %}
+            <form method="post" action="{{ url_for('friends.send_request', user_id=profile['user_id']) }}">
+                <button type="submit" class="btn">{{ t('add_friend') }}</button>
+            </form>
+            <form method="post" action="{{ url_for('friends.subscribe', user_id=profile['user_id']) }}">
+                <button type="submit" class="btn-outline">
+                    {% if is_subscribed %}{{ t('unsubscribe') }}{% else %}{{ t('subscribe') }}{% endif %}
+                </button>
+            </form>
+        {% endif %}
+    {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="profile-layout">
+    <div class="profile-sidebar">
+        <div class="card" style="padding: 0;">
+            <div class="widget-header">
+                <a href="{{ url_for('friends.index', user_id=profile['user_id'], tab='friends') }}">
+                    {{ t('friends_tab') }} ({{ friends_count }})
+                </a>
+            </div>
+            <div class="widget-body">
+                <div class="mini-avatars-grid">
+                    {% for f in friends_list %}
+                        <a href="{{ url_for('profile.view', user_id=f['id']) }}"
+                           class="mini-avatar" title="{{ f['name'] }}">
+                            <img src="{{ f['avatar_url'] or url_for('static', filename='default_avatar.png') }}" alt="{{ f['name'] }}">
+                        </a>
+                    {% else %}
+                        <p class="text-muted" style="font-size:11px;">{{ t('no_friends_yet') }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="padding: 0;">
+            <div class="widget-header">
+                <a href="{{ url_for('friends.index', user_id=profile['user_id'], tab='subscriptions') }}">
+                    {{ t('subscribers') }} ({{ subscribers_count }})
+                </a>
+            </div>
+            <div class="widget-body">
+                <div class="mini-avatars-grid">
+                    {% for s in subscribers_list %}
+                        <a href="{{ url_for('profile.view', user_id=s['id']) }}"
+                           class="mini-avatar" title="{{ s['name'] }}">
+                            <img src="{{ s['avatar_url'] or url_for('static', filename='default_avatar.png') }}" alt="{{ s['name'] }}">
+                        </a>
+                    {% else %}
+                        <p class="text-muted" style="font-size:11px;">{{ t('no_subscribers') }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-main">
+        {% if g.user and g.user['id'] == profile['user_id'] %}
+        <div class="card create-post">
+            <form method="post" action="{{ url_for('feed.create') }}" enctype="multipart/form-data">
+                <textarea name="body" placeholder="{{ t('whats_new') }}" required></textarea>
+                <div style="display:flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; align-items: center;">
+                    <input type="url" name="media_url" placeholder="{{ t('image_url') }}" style="margin-bottom:0; flex:1;">
+                    <span style="font-size:12px; font-weight:bold;">{{ t('or') }}</span>
+                    <input type="file" name="media_file" accept="image/*" style="margin-bottom:0; flex:1; background:#fff;">
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <button type="submit" class="btn">{{ t('send') }}</button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        <h3 style="color: #fff; text-shadow: 1px 1px 0 #000;">
+            {{ t('posts_count') }} ({{ posts|length }})
+        </h3>
+
+        {% for post in posts %}
+            {% include '_post.html' %}
+        {% else %}
+<div class="empty-state">
+    <div class="empty-state-title">{{ t('empty_user_posts_title') }}</div>
+    <div class="empty-state-text">{{ t('empty_user_posts_hint') }}</div>
+</div>
+{% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% set comments = comments_by_post.get(post['id'] | int, []) %}
+<div class="card community-post-card">
+    <div class="community-post-header">
+        {% if community['avatar_url'] %}
+            <img src="{{ community['avatar_url'] }}"
+                 alt="{{ community['name'] }}"
+                 class="community-post-source-avatar">
+        {% else %}
+            <div class="community-post-source-avatar placeholder-avatar md">?</div>
+        {% endif %}
+        <div class="community-post-source-info">
+            <a href="{{ url_for('communities.view', community_id=community['id']) }}"
+               class="community-post-source-name">
+                {{ community['name'] }}
+            </a>
+            <div class="community-post-meta">
+                {{ t('community_posted_by') }}
+                <a href="{{ url_for('profile.view', user_id=post['author_id']) }}">
+                    {{ post['author_first_name'] }}{% if post['author_last_name'] %} {{ post['author_last_name'] }}{% endif %}
+                </a>
+                <span class="community-post-date">· {{ post['created'].strftime('%d.%m.%Y %H:%M') }}</span>
+            </div>
+        </div>
+
+        {% if g.user and (is_admin or g.user['id'] == post['author_id']) %}
+<div class="post-controls">
+    <form method="post"
+          action="{{ url_for('feed.delete_post', id=post['id']) }}"
+          onsubmit="return confirm('{{ t('delete_post_confirm') }}');">
+        <button type="submit" class="post-action-btn delete" title="{{ t('delete') }}">✕</button>
+    </form>
+</div>
+{% endif %}
+    </div>
+
+    {% if post['body']|length > 800 %}
+    <div class="post-body">
+        <div class="post-text post-short">{{ post['body'][:800]|e }}…</div>
+        <div class="post-text post-full" style="display:none;">{{ post['body']|e }}</div>
+    </div>
+    <button type="button" class="post-more-btn">{{ t('read_more') }}</button>
+    {% else %}
+    <div class="post-text">{{ post['body']|e }}</div>
+    {% endif %}
+
+    {% if post['media_url'] %}
+        <img src="{{ post['media_url'] }}" alt="Вложение" class="post-image">
+    {% endif %}
+
+    <div class="post-actions">
+        {% if g.user %}
+        <form method="post" action="{{ url_for('feed.like', id=post['id']) }}">
+            <button type="submit">{{ t('like') }} ({{ post['likes_count'] }})</button>
+        </form>
+        {% else %}
+        <button>{{ t('like') }} ({{ post['likes_count'] }})</button>
+        {% endif %}
+
+        <button type="button" class="comment-focus-btn" data-target="comment-input-{{ post['id'] }}">
+            {{ t('comment') }} ({{ post['comments_count'] }})
+        </button>
+
+        {% if g.user %}
+        <form method="post" action="{{ url_for('feed.repost', id=post['id']) }}">
+            <button type="submit">
+                {% if post['user_reposted'] %}{{ t('unshare') }}{% else %}{{ t('share') }}{% endif %}
+                ({{ post['reposts_count'] }})
+            </button>
+        </form>
+        {% else %}
+        <button>{{ t('share') }} ({{ post['reposts_count'] }})</button>
+        {% endif %}
+    </div>
+
+    {% include '_comments.html' %}
+</div>

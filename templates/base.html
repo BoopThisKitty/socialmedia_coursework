@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="{{ g.lang or 'ru' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SpamWEB{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261118">
+</head>
+<body>
+    <header class="header {% if g.user and g.has_unread_news %}header-ticker{% endif %}">
+        <div class="logo" onclick="location.href='{{ url_for('feed.index') }}'">SpamWEB!!</div>
+
+        <div class="search">
+            <form action="{{ url_for('feed.search') }}" method="GET">
+                <input type="text" name="q" placeholder="{{ t('search_people') }}" value="{{ request.args.get('q', '') }}">
+                <button type="submit" class="search-btn">{{ t('search') }}</button>
+            </form>
+        </div>
+
+        <div class="user-info">
+            {% if g.user %}
+                <a href="{{ url_for('profile.view', user_id=g.user['id']) }}">{{ g.user['first_name'] or g.user['username'] }}</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn-outline btn-small">{{ t('logout') }}</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">{{ t('login') }}</a>
+                <a href="{{ url_for('auth.register') }}">{{ t('register') }}</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="container">
+        {% if request.endpoint not in ('auth.login', 'auth.register') %}
+        <aside class="sidebar-left">
+            {% if g.user %}
+            <div class="profile-card">
+                <div class="avatar">
+                    <img src="{{ g.user['avatar_url'] or url_for('static', filename='default_avatar.png') }}" alt="avatar">
+                </div>
+                <div class="profile-name">{{ g.user['first_name'] or g.user['username'] }}</div>
+            </div>
+            {% endif %}
+
+            <nav class="menu">
+                <a href="{{ url_for('feed.index') }}" id="news-sidebar-link">
+                    {{ t('news') }}
+                    {% if g.user and g.has_unread_news and request.endpoint != 'feed.index' %}
+                        <span class="badge-new">NEW!</span>
+                    {% endif %}
+                </a>
+                {% if g.user %}
+                    <a href="{{ url_for('profile.view', user_id=g.user['id']) }}">{{ t('my_page') }}</a>
+                    <a href="{{ url_for('messages.index') }}" id="messages-sidebar-link">
+                        {{ t('messages') }}
+                        {% if g.unread_messages > 0 %}
+                            <span class="badge-new" id="msg-badge">{{ g.unread_messages }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="{{ url_for('friends.index') }}" id="friends-sidebar-link">
+                        {{ t('friends') }}
+                        {% if g.incoming_requests > 0 %}
+                            <span class="badge-new" id="req-badge">{{ g.incoming_requests }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="{{ url_for('communities.index') }}">{{ t('communities') }}</a>
+                    <a href="{{ url_for('settings.index') }}">{{ t('settings') }}</a>
+                {% endif %}
+            </nav>
+        </aside>
+        {% endif %}
+
+        <main class="main-content">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+
+        {% if request.endpoint not in ('auth.login', 'auth.register') %}
+        <aside class="sidebar-right">
+            {% set gif_banners = config.get('GIF_BANNERS', []) %}
+            {% if gif_banners %}
+                <div class="card">
+                    <div class="widget-header"><a href="#">&raquo; {{ t('links') }}</a></div>
+                    <div class="gif-banners-container">
+                        {% for banner in gif_banners %}
+                            <a href="{{ banner.url }}" target="_blank" rel="noopener noreferrer"
+                               class="gif-banner-link" title="{{ banner.alt }}">
+                                <img src="{{ banner.img }}" alt="{{ banner.alt }}">
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </aside>
+        {% endif %}
+    </div>
+
+    <footer class="site-footer">
+        <p>{{ t('footer_text') }} &copy; {{ current_year }} SpamWEB!!</p>
+    </footer>
+
+    <div id="retro-music-widget">
+        <img id="retro-sprite" src="{{ url_for('static', filename='sprites/spamton_idle.png') }}"
+             alt="music" onerror="this.style.display='none'">
+        <audio id="retro-bg-audio" loop></audio>
+    </div>
+
+    <div id="image-modal">
+        <img id="modal-img" src="" alt="preview">
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script>const CURRENT_USER_ID = {{ g.user.id if g.user else 'null' }};</script>
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=20261118"></script>
+</body>
+</html>

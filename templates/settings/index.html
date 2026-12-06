@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('settings') }}{% endblock %}
+{% block content %}
+<h2>{{ t('settings') }}</h2>
+
+<div class="card">
+    <h3>{{ t('settings_language') }}</h3>
+    <form method="POST">
+        <input type="hidden" name="action" value="language">
+        <label>{{ t('language') }}:
+            <select name="language">
+                <option value="ru" {% if settings.language == 'ru' %}selected{% endif %}>{{ t('russian') }}</option>
+                <option value="en" {% if settings.language == 'en' %}selected{% endif %}>{{ t('english') }}</option>
+            </select>
+        </label>
+        <button type="submit" class="btn btn-small">{{ t('save') }}</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>{{ t('settings_username') }}</h3>
+    <p class="text-muted">{{ t('current_username') }}: @{{ g.user['username'] }}</p>
+    <form method="POST">
+        <input type="hidden" name="action" value="username">
+        <label>{{ t('new_username') }} ({{ t('username_hint') }}):
+            <input type="text" name="username" placeholder="@nickname">
+        </label>
+        <label>{{ t('password_confirm') }}:
+            <input type="password" name="password">
+        </label>
+        <button type="submit" class="btn">{{ t('change_username') }}</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>{{ t('settings_password') }}</h3>
+    <form method="POST">
+        <input type="hidden" name="action" value="password">
+        <label>{{ t('old_password') }}:
+            <input type="password" name="old_password">
+        </label>
+        <label>{{ t('new_password') }}:
+            <input type="password" name="new_password">
+        </label>
+        <label>{{ t('confirm_new_password') }}:
+            <input type="password" name="confirm_password">
+        </label>
+        <button type="submit" class="btn">{{ t('change_password') }}</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>{{ t('privacy') }}</h3>
+    <form method="POST">
+        <input type="hidden" name="action" value="privacy">
+        <label class="checkbox-label">
+            <input type="checkbox" name="privacy_profile" {% if settings.privacy_profile %}checked{% endif %}>
+            {{ t('privacy_profile') }}
+        </label>
+        <label class="checkbox-label">
+            <input type="checkbox" name="privacy_comments" {% if settings.privacy_comments %}checked{% endif %}>
+            {{ t('privacy_comments') }}
+        </label>
+        <button type="submit" class="btn">{{ t('save_privacy') }}</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>{{ t('blacklist') }}</h3>
+    <form method="POST" style="display: flex; gap: 10px;">
+        <input type="hidden" name="action" value="blacklist_add">
+        <input type="text" name="username" placeholder="{{ t('username_at') }}" style="flex: 1; margin-bottom: 0;">
+        <button type="submit" class="btn btn-small">{{ t('block') }}</button>
+    </form>
+    <hr>
+    {% for b in blacklist %}
+    <div class="friend-row">
+        <img src="{{ b['avatar_url'] or url_for('static', filename='default_avatar.png') }}" class="friend-avatar" alt="">
+        <div class="friend-info">
+            <a href="{{ url_for('profile.view', user_id=b['user_id']) }}">
+                {{ b['first_name'] or b['username'] }} {{ b['last_name'] or '' }}
+            </a>
+            <span class="text-muted">@{{ b['username'] }}</span>
+        </div>
+        <form method="POST" class="friend-actions">
+            <input type="hidden" name="action" value="blacklist_remove">
+            <input type="hidden" name="id" value="{{ b['id'] }}">
+            <button type="submit" class="btn btn-small btn-danger-outline">{{ t('unblock') }}</button>
+        </form>
+    </div>
+    {% else %}
+    <p class="text-muted">{{ t('blacklist_empty') }}</p>
+    {% endfor %}
+</div>
+
+<hr style="border: 1px dashed #808080; margin: 30px 0;">
+<div class="card" style="border-color: #cc0000;">
+    <div style="background: #cc0000; color: #fff; padding: 4px 8px; margin: -12px -12px 10px -12px;
+                font-family: 'MS Sans Serif', Tahoma, Arial, sans-serif;
+                font-weight: bold; font-size: 13px;">
+        {{ t('delete_account') }}
+    </div>
+    <p class="text-muted" style="margin-bottom: 10px;">
+        {{ t('delete_account_confirm') }}
+    </p>
+    <form method="POST" onsubmit="return confirm('{{ t('delete_account_final_confirm') }}');">
+        <input type="hidden" name="action" value="delete_account">
+        <div class="form-group">
+            <label>{{ t('password') }}:</label>
+            <input type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-danger-outline">{{ t('delete_account_btn') }}</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('friends') }}{% endblock %}
+
+{% block content %}
+<h2>{% if is_own %}{{ t('my_contacts') }}{% else %}{{ t('user_contacts') }}{% endif %}</h2>
+
+<div class="win-tabs">
+    <a href="{{ url_for('friends.index', user_id=target_user if not is_own else None, tab='friends') }}"
+       class="win-tab {% if tab == 'friends' %}active{% endif %}">{{ t('friends_tab') }}</a>
+    {% if is_own %}
+    <a href="{{ url_for('friends.index', tab='requests') }}"
+       class="win-tab {% if tab == 'requests' %}active{% endif %}">
+       {{ t('requests_tab') }}
+       {% set req_count = incoming|length %}
+       {% if req_count > 0 %}<span class="badge-new">{{ req_count }}</span>{% endif %}
+    </a>
+    {% endif %}
+    <a href="{{ url_for('friends.index', user_id=target_user if not is_own else None, tab='subscriptions') }}"
+       class="win-tab {% if tab == 'subscriptions' %}active{% endif %}">{{ t('subscriptions_tab') }}</a>
+</div>
+
+<div class="win-tab-content">
+    {% if tab == 'friends' %}
+        <h3 style="margin-top:0;">{{ t('all_friends') }} ({{ friends|length }})</h3>
+        {% for f in friends %}
+        <div class="friend-row">
+            <img src="{{ f['avatar_url'] or url_for('static', filename='default_avatar.png') }}"
+                 class="friend-avatar">
+            <div class="friend-info">
+                <a href="{{ url_for('profile.view', user_id=f['id']) }}">
+                    {{ f['first_name'] }} {{ f['last_name'] or '' }}
+                </a>
+                <span class="text-muted">@{{ f['username'] }}</span>
+            </div>
+            {% if is_own %}
+            <div class="friend-actions">
+                <form method="post"
+                      action="{{ url_for('friends.delete_friend', user_id=f['id']) }}">
+                    <button type="submit" class="btn-outline btn-small"
+                            onclick="return confirm('{{ t('remove_friend_confirm') }}');">
+                        {{ t('remove_friend') }}
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="text-muted">{{ t('no_friends_yet') }}</p>
+        {% endfor %}
+    {% endif %}
+
+            {% if tab == 'requests' and is_own %}
+        <h3 style="margin-top:0;">{{ t('incoming_requests') }} ({{ incoming|length }})</h3>
+        {% for req in incoming %}
+        <div class="friend-row">
+            <img src="{{ req['avatar_url'] or url_for('static', filename='default_avatar.png') }}"
+                 class="friend-avatar">
+            <div class="friend-info">
+                <a href="{{ url_for('profile.view', user_id=req['id']) }}">
+                    {{ req['first_name'] }} {{ req['last_name'] or '' }}
+                </a>
+                <span class="text-muted">@{{ req['username'] }}</span>
+            </div>
+            <div class="friend-actions">
+                <form method="post"
+                      action="{{ url_for('friends.accept_request', req_id=req['req_id']) }}"
+                      style="display:inline;">
+                    <button type="submit" class="btn btn-small">{{ t('accept') }}</button>
+                </form>
+                <form method="post"
+                      action="{{ url_for('friends.reject_request', req_id=req['req_id']) }}"
+                      style="display:inline;">
+                    <button type="submit" class="btn-outline btn-small">{{ t('reject') }}</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-muted">{{ t('no_requests') }}</p>
+        {% endfor %}
+
+        <h3 style="margin-top:20px;">{{ t('outgoing_requests') }} ({{ outgoing|length }})</h3>
+        {% for req in outgoing %}
+        <div class="friend-row">
+            <img src="{{ req['avatar_url'] or url_for('static', filename='default_avatar.png') }}"
+                 class="friend-avatar">
+            <div class="friend-info">
+                <a href="{{ url_for('profile.view', user_id=req['id']) }}">{{ req['first_name'] }}</a>
+            </div>
+            <div class="friend-actions">
+                <form method="post" action="{{ url_for('friends.cancel_request', user_id=req['id']) }}">
+                    <button type="submit" class="btn-outline btn-small">{{ t('cancel_request') }}</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-muted">{{ t('no_outgoing') }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if tab == 'subscriptions' %}
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 250px;">
+                <h3 style="margin-top:0;">{{ t('subscribers') }} ({{ subscribers|length }})</h3>
+                {% for s in subscribers %}
+                <div class="friend-row">
+                    <img src="{{ s['avatar_url'] or url_for('static', filename='default_avatar.png') }}"
+                         class="friend-avatar">
+                    <div class="friend-info">
+                        <a href="{{ url_for('profile.view', user_id=s['id']) }}">{{ s['first_name'] }}</a>
+                    </div>
+                </div>
+                {% else %}<p class="text-muted">{{ t('no_subscribers') }}</p>{% endfor %}
+            </div>
+            {% if is_own %}
+            <div style="flex: 1; min-width: 250px;">
+                <h3 style="margin-top:0;">{{ t('my_subscriptions') }} ({{ subscriptions|length }})</h3>
+                {% for s in subscriptions %}
+                <div class="friend-row">
+                    <img src="{{ s['avatar_url'] or url_for('static', filename='default_avatar.png') }}"
+                         class="friend-avatar">
+                    <div class="friend-info">
+                        <a href="{{ url_for('profile.view', user_id=s['id']) }}">{{ s['first_name'] }}</a>
+                    </div>
+                </div>
+                {% else %}<p class="text-muted">{{ t('no_subscriptions') }}</p>{% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

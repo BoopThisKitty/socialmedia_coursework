@@ -1,0 +1,132 @@
+{% set comments = comments_by_post.get(post['id'] | int, []) %}
+{% set body = post['body'] %}
+{% set is_community = post['community_id'] and post['community_name'] %}
+
+<div class="card{% if is_community %} community-post-card{% endif %}">
+    {% if post['is_repost'] %}
+    <div class="repost-bar">
+        <span style="font-weight:bold; font-size:14px;">&#8634;</span>
+        <a href="{{ url_for('profile.view', user_id=post['reposter_id']) }}">
+            {{ post['reposter_first_name'] }}{% if post['reposter_last_name'] %} {{ post['reposter_last_name'] }}{% endif %}
+        </a>
+        {{ t('shared_post') }}
+        {% if post['community_name'] %}
+            {{ t('from_community') }}
+            <a href="{{ url_for('communities.view', community_id=post['community_id']) }}">{{ post['community_name'] }}</a>
+        {% endif %}
+        <span class="repost-date">{{ post['sort_date'].strftime('%d.%m.%Y %H:%M') }}</span>
+    </div>
+    {% endif %}
+
+    {% if is_community %}
+    <div class="community-post-header">
+        {% if post['community_avatar'] %}
+            <img src="{{ post['community_avatar'] }}"
+                 alt="{{ post['community_name'] }}"
+                 class="community-post-source-avatar">
+        {% else %}
+            <div class="community-post-source-avatar placeholder-avatar md">?</div>
+        {% endif %}
+        <div class="community-post-source-info">
+            <a href="{{ url_for('communities.view', community_id=post['community_id']) }}"
+               class="community-post-source-name">{{ post['community_name'] }}</a>
+            <div class="community-post-meta">
+                {{ t('community_posted_by') }}
+                <a href="{{ url_for('profile.view', user_id=post['author_id']) }}">
+                    {{ post['author_first_name'] }}{% if post['author_last_name'] %} {{ post['author_last_name'] }}{% endif %}
+                </a>
+                <span class="community-post-date">· {{ post['created'].strftime('%d.%m.%Y %H:%M') }}</span>
+            </div>
+        </div>
+        {% if g.user %}
+        <div class="post-controls">
+            {% if not post['is_repost'] and g.user['id'] == post['author_id'] %}
+                <a href="{{ url_for('feed.edit_post', id=post['id']) }}"
+                   class="post-action-btn" title="{{ t('edit') }}">&#9998;</a>
+                <form method="post" action="{{ url_for('feed.delete_post', id=post['id']) }}"
+                      onsubmit="return confirm('{{ t('delete_post_confirm') }}');">
+                    <button type="submit" class="post-action-btn delete" title="{{ t('delete') }}">&#10005;</button>
+                </form>
+            {% elif post['is_repost'] and g.user['id'] == post['reposter_id'] %}
+                <form method="post" action="{{ url_for('feed.delete_repost', id=post['entry_id']) }}"
+                      onsubmit="return confirm('{{ t('delete_repost_confirm') }}');">
+                    <button type="submit" class="post-action-btn delete" title="{{ t('delete') }}">&#10005;</button>
+                </form>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="post-header">
+        <div class="post-avatar">
+            <img src="{{ post['author_avatar'] or url_for('static', filename='default_avatar.png') }}" alt="">
+        </div>
+        <div class="post-header-info">
+            <div class="post-author">
+                <a href="{{ url_for('profile.view', user_id=post['author_id']) }}">
+                    {{ post['author_first_name'] }}{% if post['author_last_name'] %} {{ post['author_last_name'] }}{% endif %}
+                </a>
+            </div>
+            <div class="post-date">{{ post['created'].strftime('%d.%m.%Y %H:%M') }}</div>
+        </div>
+        {% if g.user %}
+        <div class="post-controls">
+            {% if not post['is_repost'] and g.user['id'] == post['author_id'] %}
+                <a href="{{ url_for('feed.edit_post', id=post['id']) }}"
+                   class="post-action-btn" title="{{ t('edit') }}">&#9998;</a>
+                <form method="post" action="{{ url_for('feed.delete_post', id=post['id']) }}"
+                      onsubmit="return confirm('{{ t('delete_post_confirm') }}');">
+                    <button type="submit" class="post-action-btn delete" title="{{ t('delete') }}">&#10005;</button>
+                </form>
+            {% elif post['is_repost'] and g.user['id'] == post['reposter_id'] %}
+                <form method="post" action="{{ url_for('feed.delete_repost', id=post['entry_id']) }}"
+                      onsubmit="return confirm('{{ t('delete_repost_confirm') }}');">
+                    <button type="submit" class="post-action-btn delete" title="{{ t('delete') }}">&#10005;</button>
+                </form>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if body|length > 800 %}
+    <div class="post-body">
+        <div class="post-text post-short">{{ body[:800]|e }}&hellip;</div>
+        <div class="post-text post-full" style="display:none;">{{ body|e }}</div>
+    </div>
+    <button type="button" class="post-more-btn">{{ t('read_more') }}</button>
+    {% else %}
+    <div class="post-text">{{ body|e }}</div>
+    {% endif %}
+
+    {% if post['media_url'] %}
+        <img src="{{ post['media_url'] }}" alt="" class="post-image">
+    {% endif %}
+
+    <div class="post-actions">
+        {% if g.user %}
+        <form method="post" action="{{ url_for('feed.like', id=post['id']) }}">
+            <button type="submit">{{ t('like') }} ({{ post['likes_count'] }})</button>
+        </form>
+        {% else %}
+        <button>{{ t('like') }} ({{ post['likes_count'] }})</button>
+        {% endif %}
+
+        <button type="button" class="comment-focus-btn" data-target="comment-input-{{ post['id'] }}">
+            {{ t('comment') }} ({{ post['comments_count'] }})
+        </button>
+
+        {% if g.user %}
+        <form method="post" action="{{ url_for('feed.repost', id=post['id']) }}">
+            <button type="submit">
+                {% if post['user_reposted'] %}{{ t('unshare') }}{% else %}{{ t('share') }}{% endif %}
+                ({{ post['reposts_count'] }})
+            </button>
+        </form>
+        {% else %}
+        <button>{{ t('share') }} ({{ post['reposts_count'] }})</button>
+        {% endif %}
+    </div>
+
+    {% include '_comments.html' %}
+</div>

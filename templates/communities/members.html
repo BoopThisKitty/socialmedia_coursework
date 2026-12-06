@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ community['name'] }} — {{ t('members') }}{% endblock %}
+{% block content %}
+<h2>{{ community['name'] }}</h2>
+
+<div class="win-tabs">
+    <a href="{{ url_for('communities.view', community_id=community['id']) }}"
+       class="win-tab">{{ t('posts') }}</a>
+    <a class="win-tab active">{{ t('members') }}</a>
+</div>
+
+<div class="win-tab-content">
+    <h3 style="margin-top: 0;">{{ t('members') }} ({{ members|length }})</h3>
+    {% for m in members %}
+    <div class="friend-row">
+        <img src="{{ m['avatar_url'] or url_for('static', filename='default_avatar.png') }}"
+             class="friend-avatar" alt="">
+        <div class="friend-info">
+            <a href="{{ url_for('profile.view', user_id=m['id']) }}">
+                {{ m['first_name'] or m['username'] }}{% if m['last_name'] %} {{ m['last_name'] }}{% endif %}
+            </a>
+            <span class="text-muted">
+                @{{ m['username'] }}{% if m['role'] == 1 %} · {{ t('community_admin_badge') }}{% endif %}
+            </span>
+        </div>
+        {% if is_admin and m['id'] != g.user['id'] %}
+        <div class="friend-actions">
+            {% if m['role'] == 1 %}
+            <form method="POST"
+                  action="{{ url_for('communities.demote_member', community_id=community['id'], user_id=m['id']) }}"
+                  onsubmit="return confirm('{{ t('community_demote_confirm') }}');">
+                <button type="submit" class="btn btn-small btn-warn-outline"
+                        title="{{ t('community_demote') }}">{{ t('community_demote') }}</button>
+            </form>
+            {% else %}
+            <form method="POST"
+                  action="{{ url_for('communities.promote_member', community_id=community['id'], user_id=m['id']) }}">
+                <button type="submit" class="btn btn-small"
+                        title="{{ t('community_promote') }}">{{ t('community_promote') }}</button>
+            </form>
+            {% endif %}
+            <form method="POST"
+                  action="{{ url_for('communities.kick_member', community_id=community['id'], user_id=m['id']) }}"
+                  onsubmit="return confirm('{{ t('community_kick_confirm') }}');">
+                <button type="submit" class="btn btn-small btn-danger-outline"
+                        title="{{ t('community_kick') }}">{{ t('community_kick') }}</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <p class="text-muted">{{ t('no_members') }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

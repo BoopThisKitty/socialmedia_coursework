@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('community_create') }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>{{ t('community_create') }}</h2>
+    <form method="post" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>{{ t('name') }}:</label>
+            <input type="text" name="name" required maxlength="100">
+        </div>
+        <div class="form-group">
+            <label>{{ t('description') }}:</label>
+            <textarea name="description" style="height: 100px;"></textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>{{ t('avatar') }}:</label>
+                <input type="file" name="avatar" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label>{{ t('cover_image') }}:</label>
+                <input type="file" name="cover" accept="image/*">
+            </div>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button type="submit" class="btn">{{ t('create') }}</button>
+            <a href="{{ url_for('communities.index') }}" class="btn-outline">{{ t('cancel') }}</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

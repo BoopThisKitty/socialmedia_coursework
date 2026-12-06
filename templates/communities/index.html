@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('communities') }}{% endblock %}
+
+{% block content %}
+<h2>{{ t('communities') }}</h2>
+
+<div class="card">
+    <form method="GET" style="display:flex; gap:10px; margin-bottom:15px;">
+        <input type="text" name="q" placeholder="{{ t('search_communities') }}"
+               value="{{ query }}" style="margin-bottom:0;">
+        <button type="submit" class="btn">{{ t('search') }}</button>
+    </form>
+
+    {% if g.user %}
+    <a href="{{ url_for('communities.create') }}" class="btn" style="margin-bottom:15px;">
+        {{ t('community_create') }}
+    </a>
+    {% endif %}
+
+    {% for c in communities %}
+    <div class="friend-row">
+        {% if c['avatar_url'] %}
+            <img src="{{ c['avatar_url'] }}" class="friend-avatar">
+        {% else %}
+            <div class="friend-avatar placeholder-avatar md">?</div>
+        {% endif %}
+        <div class="friend-info" style="flex:1; min-width:0;">
+            <a href="{{ url_for('communities.view', community_id=c['id']) }}">{{ c['name'] }}</a>
+            <span class="text-muted">
+                {{ c['members_count'] }} {{ t('community_members_count') }}
+                · {{ c['posts_count'] }} {{ t('community_posts_count') }}
+            </span>
+        </div>
+        <div class="friend-actions">
+            <a href="{{ url_for('communities.view', community_id=c['id']) }}"
+               class="btn btn-small">{{ t('open') }}</a>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">{{ t('no_communities') }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

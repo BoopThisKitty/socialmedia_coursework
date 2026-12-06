@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('chat_with') }} {{ peer['first_name'] or peer['username'] }}{% endblock %}
+{% block content %}
+<div class="chat-window">
+    <div class="chat-header">
+        <img src="{{ peer['avatar_url'] or url_for('static', filename='default_avatar.png') }}" class="chat-avatar" alt="">
+        <a href="{{ url_for('profile.view', user_id=peer_id) }}" style="color: #fff; text-decoration: none;">
+            {{ peer['first_name'] or peer['username'] }}
+        </a>
+        <form method="POST" action="{{ url_for('messages.delete_history', chat_id=chat_id) }}" style="margin-left: auto; margin-bottom: 0;" onsubmit="return confirm('{{ t('clear_history_confirm') }}');">
+            <button type="submit" class="btn btn-small btn-danger-outline">{{ t('clear_history') }}</button>
+        </form>
+    </div>
+    
+    <div class="chat-messages" id="chat-messages" data-chat-id="{{ chat_id }}">
+        {% for m in messages %}
+        <div class="chat-msg-row {% if m['sender_id'] == g.user['id'] %}self{% endif %}" data-msg-id="{{ m['id'] }}">
+            <img src="{{ m['avatar_url'] or url_for('static', filename='default_avatar.png') }}" class="chat-avatar" alt="">
+            <div class="chat-bubble {% if m['sender_id'] == g.user['id'] %}self{% endif %}">
+                <div class="chat-time">{{ m['created_at'].strftime('%d.%m.%Y %H:%M') }}</div>
+                <div class="chat-text">{{ m['text'] | e }}</div>
+                {% if m['sender_id'] == g.user['id'] %}
+                <form method="post" action="{{ url_for('messages.delete_message', msg_id=m['id']) }}" class="msg-delete-form">
+                    <button type="submit" class="msg-delete" title="{{ t('delete_message') }}">&#10005;</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <p class="text-muted chat-empty-msg" style="text-align:center; margin-top:20px;">{{ t('history_empty') }}</p>
+        {% endfor %}
+    </div>
+
+    <form class="chat-form" id="chat-form">
+        <input type="text" name="text" placeholder="{{ t('enter_message') }}" autocomplete="off" required>
+        <button type="submit" class="btn">{{ t('send') }}</button>
+    </form>
+</div>
+{% endblock %}

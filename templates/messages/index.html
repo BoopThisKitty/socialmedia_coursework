@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('messages') }}{% endblock %}
+{% block content %}
+<h2>{{ t('messages') }}</h2>
+
+<div class="card">
+    <form method="GET" style="display:flex; gap:10px; margin-bottom: 15px;">
+        <input type="text" name="chat_q" placeholder="{{ t('search_dialogs') }}"
+               value="{{ query }}" style="margin-bottom:0;">
+        <button type="submit" class="btn">{{ t('search') }}</button>
+    </form>
+
+    <h3 style="margin-top:0;">{{ t('dialogs') }}</h3>
+    {% for c in chats %}
+    <div class="friend-row">
+        <img src="{{ c['avatar_url'] or url_for('static', filename='default_avatar.png') }}"
+             class="friend-avatar">
+        <div class="friend-info" style="flex:1; min-width:0;">
+            <a href="{{ url_for('messages.chat', user_id=c['peer_id']) }}">
+                {{ c['first_name'] or c['username'] }}
+            </a>
+            <span class="text-muted"
+                  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;">
+                {{ c['last_msg'] or t('no_messages') }}
+            </span>
+        </div>
+        <div class="friend-actions" style="align-items: center;">
+            {% if c['unread_count'] > 0 %}
+                <span class="badge-new">{{ c['unread_count'] }}</span>
+            {% endif %}
+            <a href="{{ url_for('messages.chat', user_id=c['peer_id']) }}"
+               class="btn btn-small">{{ t('open_chat') }}</a>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">{{ t('no_dialogs') }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

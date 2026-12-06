@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('edit_profile_title') }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>{{ t('edit_profile_title') }}</h2>
+
+    <div class="form-group" style="margin-bottom: 15px;">
+        <label>{{ t('username_unique_id') }}</label>
+        <input type="text" value="@{{ g.user['username'] }}" disabled
+               style="background: #e0e0e0; color: #666;">
+        <small class="text-muted">
+            {{ t('username_hint_settings') }}
+            <a href="{{ url_for('settings.index') }}">{{ t('settings_link') }}</a>.
+        </small>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        <div class="form-row">
+            <div class="form-group">
+                <label>{{ t('first_name') }}:</label>
+                <input type="text" name="first_name"
+                       value="{{ profile['first_name'] or '' }}" required>
+            </div>
+            <div class="form-group">
+                <label>{{ t('last_name') }}:</label>
+                <input type="text" name="last_name"
+                       value="{{ profile['last_name'] or '' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>{{ t('city') }}:</label>
+                <input type="text" name="city" value="{{ profile['city'] or '' }}">
+            </div>
+            <div class="form-group">
+                <label>{{ t('birth_date') }}:</label>
+                <input type="date" name="birth_date" value="{{ profile['birth_date'] or '' }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>{{ t('status') }}:</label>
+            <input type="text" name="status" value="{{ profile['status'] or '' }}"
+                   maxlength="255" placeholder="{{ t('status_placeholder') }}">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>{{ t('avatar_image') }}:</label>
+                <input type="file" name="avatar" accept="image/*">
+                {% if profile['avatar_url'] %}
+                <label class="checkbox-label">
+                    <input type="checkbox" name="delete_avatar" value="1">
+                    {{ t('delete_avatar') }}
+                </label>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label>{{ t('cover_image') }}:</label>
+                <input type="file" name="cover" accept="image/*">
+                {% if profile['cover_url'] %}
+                <label class="checkbox-label">
+                    <input type="checkbox" name="delete_cover" value="1">
+                    {{ t('delete_cover') }}
+                </label>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button type="submit" class="btn">{{ t('save_changes') }}</button>
+            <a href="{{ url_for('profile.view', user_id=g.user['id']) }}"
+               class="btn-outline">{{ t('cancel') }}</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
